@@ -24,7 +24,7 @@
             <v-number-input
                 control-variant="hidden"
                 density="compact"
-                :rules="[v => v == op.result]">
+                :rules="[v => v == op.result]">&times;
             </v-number-input>
           </v-sheet>
         </v-col>
@@ -42,7 +42,12 @@
             <v-number-input
                 control-variant="hidden"
                 density="compact"
-                :rules="[v => v == op.result]">
+                :rules="[v => v == op.quotient]">Q
+            </v-number-input>
+            <v-number-input
+                control-variant="hidden"
+                density="compact"
+                :rules="[v => v == op.remainder]">R
             </v-number-input>
           </v-sheet>
         </v-col>
@@ -60,7 +65,7 @@
             <v-number-input
                 control-variant="hidden"
                 density="compact"
-                :rules="[v => v == op.result]">
+                :rules="[v => v == op.result]">&Sigma;
             </v-number-input>
           </v-sheet>
         </v-col>
@@ -113,8 +118,8 @@ export default {
       for (var i = 0; i<nb_ops; i++) {
         var digitsA = Math.floor((this.level+3)/2);
         var digitsB = Math.floor((this.level+2)/2);
-        var nbA = this.randdigits(1, digitsA);
-        var nbB = this.randdigits(1, digitsB);
+        var nbA = this.randdigits(digitsA, digitsA);
+        var nbB = this.randdigits(digitsB, digitsB);
         var op = {
           numbers: [nbA, nbB],
           result: nbA * nbB,
@@ -133,7 +138,8 @@ export default {
         var nbB = Math.max(2, this.randdigits(1, digitsB));
         var op = {
           numbers: [nbA, nbB],
-          result: Math.floor(nbA / nbB),
+          quotient: Math.floor(nbA / nbB),
+          remainder: nbA % nbB,
         };
         ops.push(op);
       }
@@ -186,6 +192,14 @@ export default {
 .op {
   padding: 4px;
   font-family: monospace;
+}
+
+.op li {
+  padding-right: 16px;
+}
+
+.v-form input {
+  text-align: right;
 }
 
 </style>
