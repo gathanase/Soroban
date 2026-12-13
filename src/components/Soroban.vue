@@ -1,63 +1,71 @@
 <template>
   <v-container>
-    <v-number-input v-model="level" :min="1" :max="12"></v-number-input>
-    <div>
-      Clock is ticking... {{ seconds }}
-    </div>
-    <h2>Multiplications</h2>
-    <v-row>
-      <v-col cols="2" v-for="op in multiplications">
-        <v-sheet class="op">
-          <ul>
-            <li v-for="n in op.numbers" style="text-align: right; list-style-type: none">
-              {{ format(n) }}
-            </li>
-          </ul>
-          <v-number-input
-              control-variant="hidden"
-              density="compact"
-              :rules="[v => v == op.result]">
-          </v-number-input>
-        </v-sheet>
-      </v-col>
-    </v-row>
+    <v-number-input v-model="level" :min="1" :max="12" label="level"></v-number-input>
+    <v-container>
+      <v-row align="center" justify="center">
+        <v-col cols="auto">
+          <v-btn size="x-large" prepend-icon="mdi-timer" :readonly="1">{{ duration }}</v-btn>
+        </v-col>
+        <v-col cols="auto">
+          <v-btn icon="mdi-replay" @click="replay()"></v-btn>
+        </v-col>
+      </v-row>
+    </v-container>
+    <v-form ref="form">
+      <h2>Multiplications (3 minutes)</h2>
+      <v-row>
+        <v-col cols="2" v-for="op in multiplications">
+          <v-sheet class="op">
+            <ul>
+              <li v-for="n in op.numbers" style="text-align: right; list-style-type: none">
+                {{ format(n) }}
+              </li>
+            </ul>
+            <v-number-input
+                control-variant="hidden"
+                density="compact"
+                :rules="[v => v == op.result]">
+            </v-number-input>
+          </v-sheet>
+        </v-col>
+      </v-row>
 
-    <h2>Divisions</h2>
-    <v-row>
-      <v-col cols="2" v-for="op in divisions">
-        <v-sheet class="op">
-          <ul>
-            <li v-for="n in op.numbers" style="text-align: right; list-style-type: none">
-              {{ format(n) }}
-            </li>
-          </ul>
-          <v-number-input
-              control-variant="hidden"
-              density="compact"
-              :value="op.result"
-              :rules="[v => v == op.result]">
-          </v-number-input>
-        </v-sheet>
-      </v-col>
-    </v-row>
+      <h2>Divisions (3 minutes)</h2>
+      <v-row>
+        <v-col cols="2" v-for="op in divisions">
+          <v-sheet class="op">
+            <ul>
+              <li v-for="n in op.numbers" style="text-align: right; list-style-type: none">
+                {{ format(n) }}
+              </li>
+            </ul>
+            <v-number-input
+                control-variant="hidden"
+                density="compact"
+                :rules="[v => v == op.result]">
+            </v-number-input>
+          </v-sheet>
+        </v-col>
+      </v-row>
 
-    <h2>Additions</h2>
-    <v-row>
-      <v-col cols="2" v-for="op in additions">
-        <v-sheet class="op">
-          <ul>
-            <li v-for="n in op.numbers" style="text-align: right; list-style-type: none">
-              {{ format(n) }}
-            </li>
-          </ul>
-          <v-number-input
-              control-variant="hidden"
-              density="compact"
-              :rules="[v => v == op.result]">
-          </v-number-input>
-        </v-sheet>
-      </v-col>
-    </v-row>
+      <h2>Additions (6 minutes)</h2>
+      <v-row>
+        <v-col cols="2" v-for="op in additions">
+          <v-sheet class="op">
+            <ul>
+              <li v-for="n in op.numbers" style="text-align: right; list-style-type: none">
+                {{ format(n) }}
+              </li>
+            </ul>
+            <v-number-input
+                control-variant="hidden"
+                density="compact"
+                :rules="[v => v == op.result]">
+            </v-number-input>
+          </v-sheet>
+        </v-col>
+      </v-row>
+    </v-form>
   </v-container>
 </template>
 
@@ -74,9 +82,7 @@ export default {
   },
   data() {
     return {
-      time0: new Date(),
       level: 1,
-      negatives: 15,
     };
   },
   computed: {
@@ -90,7 +96,10 @@ export default {
         };
         for (var j = 0; j<10; j++) {
           var digits = this.level;
-          var number = this.randsign(this.negatives) * this.randdigits(1, digits);
+          var number = this.randdigits(1, digits);
+          if (op.result >= number && Math.random() < 0.3) {
+            number *= -1;
+          }
           op.numbers.push(number);
           op.result += number;
         }
@@ -120,8 +129,8 @@ export default {
       for (var i = 0; i<nb_ops; i++) {
         var digitsA = Math.floor(this.level+1);
         var digitsB = Math.floor(0.6*this.level+0.6);
-        var nbA = this.randdigits(1, digitsA);
-        var nbB = this.randdigits(1, digitsB);
+        var nbA = Math.max(2, this.randdigits(1, digitsA));
+        var nbB = Math.max(2, this.randdigits(1, digitsB));
         var op = {
           numbers: [nbA, nbB],
           result: Math.floor(nbA / nbB),
@@ -129,6 +138,15 @@ export default {
         ops.push(op);
       }
       return ops;
+    },
+    duration() {
+      var remain = this.seconds;
+      var seconds = remain % 60;
+      remain -= seconds;
+      var minutes = (remain/60) % 60;
+      remain -= 60*minutes;
+      var hours = remain / 3600;
+      return `${this.zpad(hours)}:${this.zpad(minutes)}:${this.zpad(seconds)}`;
     }
   },
   methods: {
@@ -143,9 +161,21 @@ export default {
       // positive random number with number of digits in [min, max[
       return this.randint(10**(min-1), 10**max);
     },
-    randsign(percent) {
-      // -1 with percent probability else 1
-      return (Math.random() < 0.01*percent) ? -1 : 1;
+    replay() {
+      this.seconds = 0;
+      this.$refs.form.reset();
+    },
+    zpad(i) {
+      if (i<10) {
+        return '0' + String(i);
+      } else {
+        return String(i);
+      }
+    }
+  },
+  watch: {
+    level() {
+      this.replay()
     }
   }
 }
@@ -155,7 +185,7 @@ export default {
 
 .op {
   padding: 4px;
-  font-family: monospace, Georgia, serif;
+  font-family: monospace;
 }
 
 </style>

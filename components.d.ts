@@ -7,8 +7,6 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    copy: typeof import('./src/components/HelloWorld copy.vue')['default']
-    HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     Soroban: typeof import('./src/components/Soroban.vue')['default']
   }
 }
