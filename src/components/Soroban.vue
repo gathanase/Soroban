@@ -165,7 +165,11 @@ export default {
     },
     randdigits(min, max) {
       // positive random number with number of digits in [min, max[
-      return this.randint(10**(min-1), 10**max);
+      var res = this.randint(10**(min-1), 10**max);
+      if (res%10 == 0) {
+        res += this.randint(1, 10);
+      }
+      return res;
     },
     replay() {
       this.seconds = 0;
