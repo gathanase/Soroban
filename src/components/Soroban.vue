@@ -4,7 +4,7 @@
     <v-container>
       <v-row align="center" justify="center">
         <v-col cols="auto">
-          <v-btn size="x-large" prepend-icon="mdi-timer" :readonly="1">{{ duration }}</v-btn>
+          <v-btn size="x-large" prepend-icon="mdi-timer" :readonly="true">{{ duration }}</v-btn>
         </v-col>
         <v-col cols="auto">
           <v-btn icon="mdi-replay" @click="replay()"></v-btn>
@@ -95,20 +95,18 @@ export default {
       var ops = [];
       var nb_ops = 6;
       for (var i = 0; i<nb_ops; i++) {
-        var op = {
-          result: 0,
-          numbers: [],
-        };
+        var terms : number[] = [];
+        var sum = 0;
         for (var j = 0; j<10; j++) {
           var digits = this.level;
-          var number = this.randdigits(1, digits);
-          if (op.result >= number && Math.random() < 0.3) {
-            number *= -1;
+          var term = this.randdigits(1, digits);
+          if (sum >= term && Math.random() < 0.3) {
+            term *= -1;
           }
-          op.numbers.push(number);
-          op.result += number;
+          terms.push(term);
+          sum += term;
         }
-        ops.push(op);
+        ops.push({ result: sum, numbers: terms });
       }
       return ops;
     },
@@ -152,18 +150,21 @@ export default {
       var minutes = (remain/60) % 60;
       remain -= 60*minutes;
       var hours = remain / 3600;
-      return `${this.zpad(hours)}:${this.zpad(minutes)}:${this.zpad(seconds)}`;
+      return hours.toString().padStart(2, '0') + ":"
+          + minutes.toString().padStart(2, '0') + ":"
+          + seconds.toString().padStart(2, '0');
     }
   },
   methods: {
-    format(n) {
+    format(n: number) {
+      // pretty print the number
       return new Intl.NumberFormat('fr-FR').format(n);
     },
-    randint(min, max) {
+    randint(min: number, max: number) {
       // random number in [min, max[
       return min + Math.floor((max - min) * Math.random());
     },
-    randdigits(min, max) {
+    randdigits(min: number, max: number) {
       // positive random number with number of digits in [min, max[
       var res = this.randint(10**(min-1), 10**max);
       if (res%10 == 0) {
@@ -174,13 +175,6 @@ export default {
     replay() {
       this.seconds = 0;
       this.$refs.form.reset();
-    },
-    zpad(i) {
-      if (i<10) {
-        return '0' + String(i);
-      } else {
-        return String(i);
-      }
     }
   },
   watch: {
