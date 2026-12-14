@@ -1,13 +1,15 @@
 <template>
   <v-container>
-    <v-number-input v-model="level" :min="1" :max="12" label="level"></v-number-input>
     <v-container>
       <v-row align="center" justify="center">
-        <v-col cols="auto">
+        <v-col cols="3">
+          <v-number-input id="level" density="compact" v-model="level" :min="1" :max="11" label="level"></v-number-input>
+        </v-col>
+        <v-col cols="3">
           <v-btn size="x-large" prepend-icon="mdi-timer" :readonly="true">{{ duration }}</v-btn>
         </v-col>
-        <v-col cols="auto">
-          <v-btn icon="mdi-replay" @click="replay()"></v-btn>
+        <v-col cols="1">
+          <v-btn icon="mdi-replay" @click="replay()" v-tooltip="'new exercices'"></v-btn>
         </v-col>
       </v-row>
     </v-container>
@@ -198,6 +200,14 @@ export default {
 
 .v-form input {
   text-align: right;
+}
+
+#level {
+  height: 50px;
+}
+
+#level-messages {
+  display: none;
 }
 
 </style>
