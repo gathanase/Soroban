@@ -90,10 +90,12 @@ export default {
   data() {
     return {
       level: 1,
+      seed: 0,
     };
   },
   computed: {
     additions() {
+      this.seed;  // recompute when the seed changes
       var ops = [];
       var nb_ops = 6;
       for (var i = 0; i<nb_ops; i++) {
@@ -113,6 +115,7 @@ export default {
       return ops;
     },
     multiplications() {
+      this.seed;  // recompute when the seed changes
       var ops = [];
       var nb_ops = 6;
       for (var i = 0; i<nb_ops; i++) {
@@ -129,6 +132,7 @@ export default {
       return ops;
     },
     divisions() {
+      this.seed;  // recompute when the seed changes
       var ops = [];
       var nb_ops = 6;
       for (var i = 0; i<nb_ops; i++) {
@@ -176,6 +180,7 @@ export default {
     },
     replay() {
       this.seconds = 0;
+      this.seed += 1;
       this.$refs.form.reset();
     }
   },
