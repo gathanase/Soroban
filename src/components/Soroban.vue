@@ -11,6 +11,9 @@
         <v-col cols="1">
           <v-btn icon="mdi-replay" @click="replay()" v-tooltip="'Regénérer la page'"></v-btn>
         </v-col>
+        <v-col cols="1">
+          <v-btn icon="mdi-theme-light-dark" @click="toggle_theme()" v-tooltip="'Thème clair/sombre'"></v-btn>
+        </v-col>
       </v-row>
     </v-container>
     <v-form ref="form">
@@ -77,6 +80,7 @@
 </template>
 
 <script lang="ts">
+import { useTheme } from 'vuetify';
 import { ref } from 'vue';
 
 export default {
@@ -85,7 +89,8 @@ export default {
     setInterval(() => {
       seconds.value += 1;
     }, 1000);
-    return { seconds };
+    var theme = useTheme();
+    return { seconds, theme };
   },
   data() {
     return {
@@ -182,6 +187,9 @@ export default {
       this.seconds = 0;
       this.seed += 1;
       this.$refs.form.reset();
+    },
+    toggle_theme() {
+      this.theme.toggle();
     }
   },
   watch: {
