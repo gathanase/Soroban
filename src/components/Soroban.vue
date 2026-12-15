@@ -9,7 +9,7 @@
           <v-btn size="x-large" prepend-icon="mdi-timer" :readonly="true">{{ duration }}</v-btn>
         </v-col>
         <v-col cols="1">
-          <v-btn icon="mdi-replay" @click="replay()" v-tooltip="'new exercices'"></v-btn>
+          <v-btn icon="mdi-replay" @click="replay()" v-tooltip="'Regénérer la page'"></v-btn>
         </v-col>
       </v-row>
     </v-container>
